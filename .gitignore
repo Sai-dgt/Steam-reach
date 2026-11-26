@@ -11,7 +11,7 @@ data/*
 
 
 # python
-_pycache/
+__pycache__/
 *.pyc
 .venv/
 
