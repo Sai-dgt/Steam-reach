@@ -8,7 +8,7 @@ from collections import Counter
 import argparse
 
 
-TARGET_ELIGIBLE = 500
+TARGET_ELIGIBLE = 15000
 parser = argparse.ArgumentParser(description="collects steam game details and first year review counts in sample order before check eligibility ")
 parser.add_argument("--target", type=int, default=TARGET_ELIGIBLE,help="number of eligible games to reach before stopping")
 args= parser.parse_args()
