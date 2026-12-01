@@ -2,7 +2,9 @@ Date | Topic          | Decision     |  Reason
 | --- | --- | --- | --|
 24/11/2026 |Freezing the data|data frozen at 15,000 eligible games|Noticing any unintended change in the data
 26/11/2026|results.csv hashing|SHA256 of data/results.csv=          B22A6407306D7418CB60D74F4D3907978A6E4B53BDDEB7D43B5B68A8661FA394|Noticing any unintended change in the data
-27/11/2026|band counts|7,504/5,335/1,664/497|Reference count for label check 
+27/11/2026|Band counts|7,504/5,335/1,664/497|Reference count for label check 
+01/12/2026|Adding features|Adding all the languages names, the number of games released by the publisher before the said game,whether a game has mature content, whether a game looks like a sequel|Those features are relevant because they pass the leakage rule and can  impact the number of reviews.
+01/12/2026|Adding group permutations|Adding group permutations for languages(with n_languages),genres and categories|This will allow to better analyze their impact on the number of reviews
 
 **Freeze counts**
 - 55,679 apps checked 0 failed
