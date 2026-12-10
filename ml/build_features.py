@@ -2,6 +2,8 @@ import json
 import pandas as pd
 from bs4 import BeautifulSoup
 import re
+from pathlib import Path
+from dates import parse_date
 
 
 def get_game_features(appid):
@@ -120,9 +122,103 @@ def build_feature_table(elig):
     feat=feat.rename(columns={'month': 'release_month'})
     return feat
 
+def new_pool(folder):
+
+        new_id=[]
+        for file in Path(folder).glob('*.json'):
+            with open(file, encoding='utf-8') as f:
+                data_json = json.load(f)
+            key= file.stem
+            success=data_json[key].get("success")
+            type_1=data_json[key].get("data", {}).get("type")
+            coming_soon=data_json[key].get("data", {}).get("release_date",{}).get("coming_soon")
+            date_text=data_json[key].get("data", {}).get("release_date", {}).get("date")
+            developers=data_json[key].get("data", {}).get("developers",[])
+            publishers=data_json[key].get("data", {}).get("publishers",[])
+            new_id.append({"appid": key, "success": success, "type": type_1, "coming_soon": coming_soon, "date_text": date_text, "developers": developers, "publishers": publishers})
+        all_apps= pd.DataFrame(new_id)
+
+
+        is_game = all_apps["type"]=="game"
+        is_released= all_apps["coming_soon"]== False
+
+        print("is_game:",is_game.sum())
+        print("is_released:",is_released.sum())
+
+        game_and_released=all_apps[is_game & is_released].copy()
+        
+
+        game_and_released["release_date"]=game_and_released["date_text"].apply(parse_date)
+        game_and_released[["date_text","release_date"]].head()
+
+        has_date=game_and_released["release_date"].notna()
+        print(has_date.sum())
+        games_pool=game_and_released[has_date].copy()
+        return games_pool
+
+def prior_game_count(col,pool,out_name):
+
+    pool_count=pool[["appid","release_date",col]].explode(col)
+    has_count1=pool_count[col].notna()
+    print (has_count1.sum())
+    pool_has_count1= pool_count[has_count1].copy()
+   
+    
+
+    pool_has_count1["count_clean"] = pool_has_count1[col].str.lower().str.strip()
+    filt_has_count=pool_has_count1["count_clean"]!= ""
+    pool_has_count=pool_has_count1[filt_has_count].copy()
+    print(pool_has_count[col].nunique())
+    pool_has_count["count_clean"].nunique()
+
+    cleaned_count=pool_has_count[["appid","release_date","count_clean"]].copy()
+    same_count=pd.merge(cleaned_count,cleaned_count,on="count_clean", suffixes=("_game","_other_game"))
+    print(same_count.shape)
+   
+
+    older_games= same_count["release_date_game"]>same_count["release_date_other_game"]
+    print(older_games.sum())
+    prior_count=same_count[older_games].copy()
+    
+
+    prior_count=prior_count.drop_duplicates(subset=["appid_game","appid_other_game"])
+   
+
+    prior_count=prior_count.groupby("appid_game").size().reset_index(name=out_name)
+    prior_count['appid_game']=prior_count['appid_game'].astype(int)
+    contributors_counts=prior_count.rename(columns={'appid_game': 'appid'})
+ 
+    return contributors_counts
+
+def count_table(base,table,col,pool,counts):
+   merged_feat=pd.merge(base,table, on="appid", how="left")
+   no_col=pool[col].str.len()== 0
+   no_col_ids=pool[no_col]["appid"].astype(int)
+   no_prev_col=merged_feat[counts].isna()
+   m_no_col_ids=merged_feat["appid"].isin(no_col_ids)
+   first_col=no_prev_col & ~m_no_col_ids
+   merged_feat.loc[first_col,counts]= 0
+   return merged_feat
+
+
+
+
+
+
+
 df = pd.read_csv('data/results.csv')
 elig = df[df["status"] == "eligible"].copy() 
 
 res_table=build_feature_table(elig)
-res_table.to_csv('data/processed/features.csv', index=False)
-print(res_table.shape)
+
+
+test_pool=new_pool('data/raw/details')
+dev_contributors=prior_game_count("developers",test_pool,"dev_prior_games")
+pub_contributors=prior_game_count("publishers",test_pool,"pub_prior_games")
+
+test_merged= count_table(res_table,dev_contributors,"developers",test_pool,"dev_prior_games")
+
+test_merged_2= count_table(test_merged,pub_contributors,"publishers",test_pool,"pub_prior_games")
+
+test_merged_2.to_csv('data/processed/features.csv', index=False)
+print(test_merged_2.shape)
