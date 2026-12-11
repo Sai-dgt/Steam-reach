@@ -17,3 +17,10 @@ __pycache__/
 
 #personal file
 guides/
+notebooks/scratch.ipynb
+
+.vscode/
+collector/collect_games_test
+collector/test.py
+collector/test_connection.py
+collector/test_reviews.py

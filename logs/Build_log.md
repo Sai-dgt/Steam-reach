@@ -11,6 +11,9 @@ Date | Topic          | Decision     |  Reason
 10/12/2026|"Blank names('')" removed|Removed blank names before pairing|Avoid unrelated games being paired with an empty name
 10/12/2026|0 vs NaN|A first game scores 0 and NaN in the absence of developer or publisher(10/37) consistent with self_published|avoid mixing up first games and games with no developer or publisher
 10/12/2026|Spot-check|5 games checked against Steam (counts ≤ Steam's,as expected),plus the 118-pair check for Knight Cats|Verifies that script functions as intended
+11/12/2026|Test window definition|games from 01/11/2024 until 31/10/2025 have been chosen for the test set|choosing the most recent games for the test set allows the evaluation to be more realistic on newer games which is why The model is tested on games released after the model has been trained.31/10/2025 is the last date with a complete first year before the freeze,also 112 games with 1,000+ clears the 100 bar.
+11/12/2026|choosing training and dev sets parameters|85/15 stratified seed 42,split once have been chosen.Not tuned|test has been chosen by date and these set up allows for  the training set to get sufficient data for the rare band while still getting 58 hits for a stable macro F1 for dev.80/20 would have also been a possibility.minor differences on 1,000+ recall are noise with 58 hits
+11/12/2026|dataset.csv creation|the final features table has been saved in the dataset.csv file|putting in effect a one script per file rule makes it easier to change scripts if needed without having unrelated file modified.
 
 **Freeze counts**
 - 55,679 apps checked 0 failed
@@ -28,3 +31,9 @@ Date | Topic          | Decision     |  Reason
 - Installments above 9 / X that numbered_title misses;
 - Early-access date caveat;
 - Undercount from the ~28% sample.
+
+**Rows and band shares of each split**
+	rows	0–9	10–99	100–999	1,000+
+- train: rows:9,377	0-9 : 4,642 (49.5 %) 10-99:3,350 (35.7 %)	100-999:1,058 (11.3 %)  1,000+:	327 (3.5 %)
+- dev:	 rows:1,655	0-9 :819 (49.5 %)	 10-99:591 (35.7 %)	100-999:187 (11.3 %)	1,000+:58 (3.5 %)
+- test:	 rows:3,968	0-9 :2,043 (51.5 %)	 10-99:1,394 (35.1 %)	100-999:419 (10.6 %)	1,000+:112 (2.8 %)
