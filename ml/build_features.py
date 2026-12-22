@@ -68,7 +68,7 @@ def get_game_features(appid):
     
 
     desc_words=len(BeautifulSoup(data[num_id]['data']['about_the_game'], 'html.parser').get_text(" ").split())
-    if re.search(r"\b([2-9]|II|III|IV|V|VI|VII|VIII|IX|X)($|:| - )", data[num_id]['data']['name']) is not None:
+    if re.search(r"\b([2-9]|II|III|IV|V|VI|VII|VIII|IX|X|[Ⅱ-Ⅹ])($|:| - )", data[num_id]['data']['name']) is not None:
         numbered_title = 1
         
     else:
