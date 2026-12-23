@@ -16,6 +16,9 @@ Date | Topic          | Decision     |  Reason
 11/12/2026|dataset.csv creation|the final features table has been saved in the dataset.csv file|putting in effect a one script per file rule makes it easier to change scripts if needed without having unrelated file modified.
 22/12/2026|spot-check|A sample of 20 games flagged as sequels and 20 games not flagged|a sample of flagged games allows a manual check to confirm that they are indeed sequels.Train only as with a "seed 42" .Result 20/20 were sequels.The same check with games not flagged allows to check false negative.Result: 3 false negative out of 20
 22/12/2026|build_features.py modification|Addition of games containing([Ⅱ-Ⅹ]) to the list of sequels|Games containing these characters are now considered to be sequel ,as sequel titles sometimes use these characters.Games with years or dash are not considered sequels as there are more first games with years or dash than sequels and changing the rule would flag too many false positives.  
+23/12/2026|Fill rule|In the train set ,in dev_prior_games,pub_prior_games,n_languages and self_published,the median has been calculated and then used to fill missing values in all sets|the median have been chosen over the mean as few publishers have hundreds of games.
+23/12/2026|Rare column rule through Variancethreshold|Removes columns under a threshold of 0.0099.Refits by itself when retraining on train+dev.|Columns under the 1% threshold or over 99% too rare or too populated to make a significant difference
+
 
 **Freeze counts**
 - 55,679 apps checked 0 failed
